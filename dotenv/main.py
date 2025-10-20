@@ -112,26 +112,51 @@ def parse_dotenv(dotenv_path):
 
 
 def resolve_nested_variables(values):
-    def _replacement(name):
-        """
-        get appropiate value for a variable name.
-        first search in environ, if not found,
-        then look into the dotenv variables
-        """
-        ret = os.getenv(name, values.get(name, ""))
-        return ret
-
-    def _re_sub_callback(match_object):
-        """
-        From a match object gets the variable name and returns
-        the correct replacement
-        """
-        return _replacement(match_object.group()[2:-1])
-
-    for k, v in values.items():
-        values[k] = __posix_variable.sub(_re_sub_callback, v)
-
-    return values
+    """TODO: Implement this function"""
+    resolved_values = OrderedDict()
+    
+    # Copy all values to resolved_values
+    for key, value in values.items():
+        resolved_values[key] = value
+    
+    # Keep resolving until no more substitutions are made
+    changed = True
+    max_iterations = 100  # Prevent infinite loops
+    iteration = 0
+    
+    while changed and iteration < max_iterations:
+        changed = False
+        iteration += 1
+        
+        for key, value in resolved_values.items():
+            if not isinstance(value, str):
+                continue
+                
+            # Find all variable references in the value
+            matches = __posix_variable.findall(value)
+            
+            for match in matches:
+                # Extract variable name from ${VAR_NAME}
+                var_name = match[2:-1]  # Remove ${ and }
+                
+                # Look for replacement value
+                replacement = None
+                
+                # First check in our resolved values
+                if var_name in resolved_values:
+                    replacement = resolved_values[var_name]
+                # Then check in environment variables
+                elif var_name in os.environ:
+                    replacement = os.environ[var_name]
+                
+                # If we found a replacement, substitute it
+                if replacement is not None:
+                    new_value = value.replace(match, replacement)
+                    if new_value != value:
+                        resolved_values[key] = new_value
+                        changed = True
+    
+    return resolved_values
 
 
 def flatten_and_write(dotenv_path, dotenv_as_dict, quote_mode="always"):
