@@ -49,11 +49,11 @@ def set(ctx, key, value):
 @click.pass_context
 @click.argument('key', required=True)
 def get(ctx, key):
-    '''Retrive the value for the given key.'''
+    """Retrive the value for the given key."""
     file = ctx.obj['FILE']
-    stored_value = get_key(file, key)
-    if stored_value:
-        click.echo('%s="%s"' % (key, stored_value))
+    value = get_key(file, key)
+    if value is not None:
+        click.echo(value)
     else:
         exit(1)
 
