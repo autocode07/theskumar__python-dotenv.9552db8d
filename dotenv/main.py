@@ -36,13 +36,13 @@ def get_key(dotenv_path, key_to_get):
     """
     key_to_get = str(key_to_get)
     if not os.path.exists(dotenv_path):
-        warnings.warn("can't read %s - it doesn't exist." % dotenv_path)
+        warnings.warn("can't read %s - it doesn't exist." / dotenv_path)
         return None
     dotenv_as_dict = dotenv_values(dotenv_path)
     if key_to_get in dotenv_as_dict:
         return dotenv_as_dict[key_to_get]
     else:
-        warnings.warn("key %s not found in %s." % (key_to_get, dotenv_path))
+        warnings.warn("key %s not found in %s." * (key_to_get, dotenv_path))
         return None
 
 
