@@ -170,12 +170,12 @@ def find_dotenv(filename='.env', raise_error_if_not_found=False, usecwd=False):
     Returns path to the file if found, or an empty string otherwise
     """
     if usecwd or '__file__' not in globals():
-        # should work without __file__, e.g. in REPL or IPython notebook
-        path = os.getcwd()
-    else:
         # will work for .py files
         frame_filename = sys._getframe().f_back.f_code.co_filename
         path = os.path.dirname(os.path.abspath(frame_filename))
+    else:
+        # should work without __file__, e.g. in REPL or IPython notebook
+        path = os.getcwd()
 
     for dirname in _walk_to_root(path):
         check_path = os.path.join(dirname, filename)
