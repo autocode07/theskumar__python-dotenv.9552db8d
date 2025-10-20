@@ -16,16 +16,35 @@ def decode_escaped(escaped):
     return __escape_decoder(escaped)[0]
 
 
+import os
+
 def load_dotenv(dotenv_path):
     """
     Read a .env file and load into os.environ.
     """
-    if not os.path.exists(dotenv_path):
-        warnings.warn("Not loading %s - it doesn't exist." % dotenv_path)
-        return None
-    for k, v in dotenv_values(dotenv_path).items():
-        os.environ.setdefault(k, v)
-    return True
+    try:
+        with open(dotenv_path, 'r') as file:
+            for line in file:
+                line = line.strip()
+                # Skip empty lines and comments
+                if not line or line.startswith('#'):
+                    continue
+                
+                # Split on first '=' to handle values that contain '='
+                if '=' in line:
+                    key, value = line.split('=', 1)
+                    key = key.strip()
+                    value = value.strip()
+                    
+                    # Remove quotes if present
+                    if (value.startswith('"') and value.endswith('"')) or \
+                       (value.startswith("'") and value.endswith("'")):
+                        value = value[1:-1]
+                    
+                    os.environ[key] = value
+    except FileNotFoundError:
+        # Silently ignore if file doesn't exist
+        pass
 
 
 def get_key(dotenv_path, key_to_get):
