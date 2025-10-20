@@ -46,22 +46,74 @@ def get_key(dotenv_path, key_to_get):
         return None
 
 
-def set_key(dotenv_path, key_to_set, value_to_set, quote_mode="always"):
+def set_key(dotenv_path, key_to_set, value_to_set, quote_mode='always'):
     """
     Adds or Updates a key/value to the given .env
 
     If the .env path given doesn't exist, fails instead of risking creating
     an orphan .env somewhere in the filesystem
     """
-    key_to_set = str(key_to_set)
-    value_to_set = str(value_to_set).strip("'").strip('"')
+    import os
+    
+    # Check if the .env file exists
     if not os.path.exists(dotenv_path):
-        warnings.warn("can't write to %s - it doesn't exist." % dotenv_path)
-        return None, key_to_set, value_to_set
-    dotenv_as_dict = OrderedDict(parse_dotenv(dotenv_path))
-    dotenv_as_dict[key_to_set] = value_to_set
-    success = flatten_and_write(dotenv_path, dotenv_as_dict, quote_mode)
-    return success, key_to_set, value_to_set
+        return False, f"Can't write to {dotenv_path} - file doesn't exist"
+    
+    # Read the existing file
+    try:
+        with open(dotenv_path, 'r') as f:
+            lines = f.readlines()
+    except Exception as e:
+        return False, f"Error reading {dotenv_path}: {str(e)}"
+    
+    # Prepare the value with proper quoting
+    if quote_mode == 'always':
+        quoted_value = f'"{value_to_set}"'
+    elif quote_mode == 'auto':
+        # Quote if value contains spaces or special characters
+        if ' ' in value_to_set or any(char in value_to_set for char in ['#', '=', '\n', '\r']):
+            quoted_value = f'"{value_to_set}"'
+        else:
+            quoted_value = value_to_set
+    else:  # quote_mode == 'never'
+        quoted_value = value_to_set
+    
+    # Create the new line
+    new_line = f"{key_to_set}={quoted_value}\n"
+    
+    # Find if the key already exists and update it, or add new key
+    key_found = False
+    updated_lines = []
+    
+    for line in lines:
+        stripped_line = line.strip()
+        # Skip empty lines and comments
+        if not stripped_line or stripped_line.startswith('#'):
+            updated_lines.append(line)
+            continue
+            
+        # Check if this line contains our key
+        if '=' in stripped_line:
+            existing_key = stripped_line.split('=', 1)[0].strip()
+            if existing_key == key_to_set:
+                updated_lines.append(new_line)
+                key_found = True
+            else:
+                updated_lines.append(line)
+        else:
+            updated_lines.append(line)
+    
+    # If key wasn't found, add it at the end
+    if not key_found:
+        updated_lines.append(new_line)
+    
+    # Write the updated content back to the file
+    try:
+        with open(dotenv_path, 'w') as f:
+            f.writelines(updated_lines)
+        return True, f"Successfully set {key_to_set}"
+    except Exception as e:
+        return False, f"Error writing to {dotenv_path}: {str(e)}"
 
 
 def unset_key(dotenv_path, key_to_unset, quote_mode="always"):
