@@ -138,7 +138,7 @@ def flatten_and_write(dotenv_path, dotenv_as_dict, quote_mode="always"):
     with open(dotenv_path, "w") as f:
         for k, v in dotenv_as_dict.items():
             _mode = quote_mode
-            if _mode == "auto" and " " in v:
+            if " " in v and _mode == "auto":
                 _mode = "always"
             str_format = '%s="%s"\n' if _mode == "always" else '%s=%s\n'
             f.write(str_format % (k, v))
