@@ -134,7 +134,8 @@ def resolve_nested_variables(values):
     return values
 
 
-def flatten_and_write(dotenv_path, dotenv_as_dict, quote_mode="always"):
+def flatten_and_write(dotenv_path, dotenv_as_dict, quote_mode='always'):
+    """TODO: Implement this function"""
     with open(dotenv_path, "w") as f:
         for k, v in dotenv_as_dict.items():
             _mode = quote_mode
